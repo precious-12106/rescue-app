@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescue App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        async function sendRequest(serviceType) {
+            const statusBox = document.getElementById('statusBox');
+            statusBox.classList.remove('hidden');
+            statusBox.className = "mt-8 p-5 bg-blue-50 text-blue-700 rounded-2xl border-2 border-blue-200 text-center font-bold";
+            statusBox.innerHTML = "📡 SENDING REQUEST...";
+
+            try {
+                // Connecting to the backend on port 3000
+                const response = await fetch('http://localhost:3000/request-help', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ serviceNeeded: serviceType })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    statusBox.className = "mt-8 p-5 bg-green-100 text-green-800 rounded-2xl border-2 border-green-200 text-center font-bold";
+                    statusBox.innerHTML =  DISPATCHED {data.provider}<br><span class="text-xs font-normal">Help is on the way!</span></br>;
+                }
+            } catch (err) {
+                statusBox.className = "mt-8 p-5 bg-red-100 text-red-800 rounded-2xl border-2 border-red-200 text-center font-bold";
+                statusBox.innerHTML = "❌ CONNECTION ERROR<br><span class='text-xs font-normal'>Is the server running?</span>";
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-6">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black text-slate-800 italic uppercase">Rescue App</h1>
+            <p class="text-slate-400 text-xs font-bold tracking-widest uppercase mt-1">Roadside Assistance</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4">
+            <button onclick="sendRequest('Towing  Service')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-5 rounded-xl transition-all active:scale-95 shadow-lg">TOWING SERVICE</button>
+            <button onclick="sendRequest('Fuel Delivery')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-5 rounded-xl transition-all active:scale-95 shadow-lg">FUEL DELIVERY</button>
+        </div>
+
+        <div id="statusBox" class="hidden"></div>
+    </div>
+</body>
+</html>
